@@ -5,18 +5,18 @@ Gyokuto株式会社の静的コーポレートサイトです。HTML / CSS / Jav
 ## ファイル構成
 
 - `index.html`: トップページ
-- `services.html`: 事業内容
 - `ai-it-consulting.html`: AIコンサルティング事業
 - `bpo.html`: BPO事業
-- `web-services.html`: IT戦略・システム開発事業
-- `ecommerce.html`: 旧URL向けの事業内容案内
+- `web-services.html`: 業務改善・システム開発事業
+- `pikku.html`: 自社サービス Pikku
+- `works.html`: 支援事例
 - `company.html`: 会社概要
-- `contact.html`: お問い合わせ
+- `contact.html` / `thanks.html`: お問い合わせ（FormSubmit経由で送信）
 - `privacy.html`: プライバシーポリシー
-- `thanks.html`: お問い合わせ完了ページ
-- `styles.css`: 共通スタイル
-- `script.js`: スマートフォン向けメニュー
-- `assets/hero-operations.png`: ヒーロー画像
+- `services.html` / `ecommerce.html`: 旧URL用の転送ページ
+- `brain.js` / `brain.css`: 3Dの脳（three.js、`vendor/`に同梱）と共通スタイル
+- `tr.js`: 初回表示の演出（焦点）
+- `models/brain/brain.json`: 脳の点群データ
 
 ## GitHub Pagesでの公開手順
 

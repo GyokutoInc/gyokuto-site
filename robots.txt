@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://corp.gyokuto-inc.com/sitemap.xml
+Sitemap: https://gyokuto-inc.com/sitemap.xml
