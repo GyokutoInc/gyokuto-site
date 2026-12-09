@@ -24,10 +24,10 @@ const POSE = { // gx, gy, camZ, scale
 const RATE = { calm: 14, scan: 10, storm: 70, focus: 26 };
 let steps = [];
 function measure() {
-  steps = [...document.querySelectorAll('[data-step]')].map(el => {
+  steps = [...document.querySelectorAll('[data-step]')].map((el, si) => {
     const ds = el.dataset, items = el.querySelector('[data-items]');
     return {
-      el, top: el.offsetTop, h: el.offsetHeight,
+      el, si, top: el.offsetTop, h: el.offsetHeight,
       pose: POSE[ds.pose || 'c'], cube: ds.shape === 'cube' ? 1 : 0, sheet: ds.shape === 'sheet' ? 1 : 0,
       scan: ds.fx === 'scan' ? 1 : 0, rate: RATE[ds.fx || 'calm'], dive: ds.pose === 'dive' ? 1 : 0,
       items: items ? [...items.children] : null, move: ds.move || '',
@@ -296,16 +296,18 @@ function frame(now) {
     canvas.style.filter = `blur(${(1 - e) * 18}px) brightness(${1 + (1 - e) * 1.6})`;
   } else if (canvas.style.filter) canvas.style.filter = '';
   camera.lookAt(0, 0, 0);
-  const spin = reduce ? 0 : t * 0.05;
+  const spin = reduce ? 0 : Math.sin(t * 0.09) * 0.45;      // bounded: a growing angle gets unwound in one go when a section pins the yaw
   const sheet = U.uSheet.value > 0.5, cube = U.uCube.value > 0.5;
   const sl = U.uSlices.value, sp2 = U.uSplit.value, wsl = clamp(sl * 1.6, 0, 1), wsp = clamp(sp2 * 1.6, 0, 1);
-  let yaw = sheet ? -0.3 : cube ? 0.65 + spin * 2 : region ? region.yaw + 0.35 : -1.25 + Ps * 1.4 + spin;
-  yaw = lerp(yaw, -1.35 + (local - 0.5) * 0.9, wsl);               // layers: three-quarter side view
-  yaw = lerp(yaw, Math.PI + (local - 0.5) * 0.8, wsp);      // hemispheres part: seen from the front
-  yaw += orbit * (local - 0.5) * 3.4;                              // company: a wide orbit around it
-  group.rotation.y = damp(group.rotation.y, yaw + ptr.sx * 0.2, region ? 2.5 : 3, dt);
-  group.rotation.x = damp(group.rotation.x, (sheet ? 0.05 : cube ? 0.5 : 0.1) + sl * 0.32 + orbit * 0.75 * Math.sin(local * Math.PI) + ptr.sy * 0.1, 3, dt);
-  group.rotation.z = damp(group.rotation.z, orbit * 0.25 * Math.sin(local * Math.PI * 2) + roll * (local - 0.5) * 2.2, 3, dt);
+  let yaw = sheet ? -0.3 : cube ? 0.65 + spin * 2 : region ? region.yaw + 0.35 : -1.25 + Math.sin(Ps * 0.7) * 1.1 + spin;
+  // per-section progress must be continuous across section boundaries (a jump here makes the brain spin to catch up)
+  const lc = s => clamp(Ps - s.si + 0.5, 0, 1);
+  yaw = lerp(yaw, -1.35, wsl);                                      // layers: three-quarter side view
+  yaw = lerp(yaw, Math.PI, wsp);                                    // hemispheres part: seen from the front
+  yaw += interp(Ps, s => (s.slices * 0.9 + s.split * 0.8 + s.orbit * 3.4) * (lc(s) - 0.5));
+  { const tg = yaw + ptr.sx * 0.2, cu = group.rotation.y, df = Math.atan2(Math.sin(tg - cu), Math.cos(tg - cu)); group.rotation.y = damp(cu, cu + df, region ? 2.5 : 3, dt); } // always the short way round
+  group.rotation.x = damp(group.rotation.x, (sheet ? 0.05 : cube ? 0.5 : 0.1) + sl * 0.32 + interp(Ps, s => s.orbit * 0.75 * Math.sin(lc(s) * Math.PI)) + ptr.sy * 0.1, 3, dt);
+  group.rotation.z = damp(group.rotation.z, interp(Ps, s => s.orbit * 0.25 * Math.sin(lc(s) * Math.PI * 2) + s.roll * (lc(s) - 0.5) * 2.2), 3, dt);
 
   group.updateMatrixWorld(); inv.copy(group.matrixWorld).invert(); sph.center.setFromMatrixPosition(group.matrixWorld);
   ray.setFromCamera(ptr.ndc, camera);
