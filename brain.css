@@ -233,3 +233,23 @@ main,.ft{position:relative;z-index:2}
 .intro-hold .hd,.intro-hold .sig{opacity:0}
 .intro-hold .hero.reveal,.intro-hold #top .reveal{opacity:0!important;transform:translateY(26px)!important}
 .honeypot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+/* works: all cases on one screen, two columns */
+.st.wl{align-items:flex-start;padding-top:140px}
+.wx{width:min(860px,100%);background:linear-gradient(90deg,rgba(4,3,10,.8),rgba(4,3,10,.72) calc(100% - 60px),rgba(4,3,10,0));padding:30px 60px 30px 28px;margin-left:-28px}
+.wx .lead{margin-bottom:26px}
+.wx p,.wx dd{word-break:auto-phrase}
+.wb{word-break:keep-all;overflow-wrap:anywhere}
+.gl{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid rgba(185,166,255,.45)}
+.gl li{padding:20px 26px 22px 0;border-bottom:1px solid rgba(185,166,255,.15)}
+.gl li:nth-child(2n){padding:20px 0 22px 26px;border-left:1px solid rgba(185,166,255,.15)}
+.gl .o{font-size:12.5px;color:#b9a6ff;margin:0 0 4px}
+.gl h3{font-size:16px;font-weight:500;line-height:1.6;margin:0 0 8px}
+.gl p{font-size:13.5px;color:#b5aed6;margin:0;line-height:1.8}
+.gl p em{font-style:normal;color:#d9d2ff;margin-right:8px}
+@media (max-width:900px){
+ .st.wl{padding-top:52svh}
+ .wx{margin-left:0;padding:24px 18px;width:100%}
+ .gl{grid-template-columns:1fr}
+ .gl li,.gl li:nth-child(2n){padding:18px 0;border-left:0}
+}
